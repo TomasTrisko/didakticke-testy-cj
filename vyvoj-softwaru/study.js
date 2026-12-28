@@ -70,12 +70,46 @@ function startTimer(min){
  }
  timer=setInterval(tick,250);tick()
 }
+const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const minutes=['0–2','2–5','5–8','8–11','11–15']
+function choosePage(index){
+ document.querySelectorAll('.pages button').forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
+ document.querySelectorAll('.lesson').forEach((el,i)=>el.hidden=i!==index)
+ $('#reading').scrollTop=0
+}
+function reveal(){
+ $('#material').hidden=false
+ $('#reveal').hidden=true
+}
+function present(){
+ reveal()
+ $('#phase').textContent='Odpověď'
+ $('#prep').hidden=true
+ $('#speak').textContent='Restartovat'
+ startTimer(15)
+ choosePage(0)
+}
 function show(n,exam=false){
- const [,t,d,c]=questions[n-1], [a,b,e,p,q,r]=window.notes[n].map(x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;'))
- display(`<small>${n} / 25 · ${cats[c]}</small><h2>${t}</h2><p>${d}</p>
- ${exam?'<div class="actions">Příprava <time>15:00</time><button onclick="startTimer(15)">Spustit 15 min</button><button onclick="startTimer(19)">Spustit 19 min</button></div>':''}
- <section ${exam?'hidden':''}><p>${a}</p><p>${b}</p><p>${e}</p><strong>Příklad</strong><pre>${p}</pre><p>${q}</p><details><summary>Ukázat odpověď</summary>${r}</details></section>
- <div class="actions">${exam?'<button onclick="document.querySelector(\'article section\').hidden=false;this.remove()">Odkrýt výklad</button>':''}<button class="primary" onclick="toggle('done',${n});modal.close()">${state.done.includes(n)?'Vrátit k učení':'Označit jako zvládnuté'}</button><button onclick="${exam?'draw()':'show('+(n%25+1)+')'}">${exam?'Losovat znovu':'Další otázka →'}</button></div>`)
+ const [,t,d,c]=questions[n-1]
+ const [a,b,e,p,q,r]=window.notes[n].map(escapeText)
+ const {blocks,examples,oral}=window.depth[n]
+ const outline=blocks.map(([title],i)=>`<li><span>${minutes[i]} min</span>${escapeText(title)}</li>`).join('')
+ const explanation=blocks.map(([title,paragraph],i)=>`<section class="chapter"><small>${minutes[i]} MIN</small><h3>${escapeText(title)}</h3><p>${escapeText(paragraph)}</p></section>`).join('')
+ const code=examples.map(([title,source,why],i)=>`<section class="chapter"><small>UKÁZKA 0${i+1}</small><h3>${escapeText(title)}</h3><pre><code>${escapeText(source)}</code></pre><p>${escapeText(why)}</p></section>`).join('')
+ const followups=oral.map(([question,answer],i)=>`<details><summary>${i+1}. ${escapeText(question)}</summary><p>${escapeText(answer)}</p></details>`).join('')
+ display(`<div class="topline"><small>${n} / 25 · ${cats[c]}</small><h2>${t}</h2></div>
+ ${exam?`<div class="clock"><span id="phase">Příprava</span><time>15:00</time><span id="prep"><button onclick="startTimer(15)">Spustit 15 min</button><button onclick="startTimer(19)">19 min</button></span><button id="speak" onclick="present()">Začít odpověď</button></div>
+ <div id="reveal"><p>${d}</p><p>Připrav si osnovu a jeden příklad. Na odpověď máš dalších 15 minut.</p><button class="primary" onclick="reveal()">Odkrýt materiály</button></div>`:''}
+ <div id="material" ${exam?'hidden':''}>
+ <div class="pages">${['Osnova','Výklad','Kód','Komise','Shrnutí'].map((name,i)=>`<button aria-pressed="${i===0}" onclick="choosePage(${i})">${name}</button>`).join('')}</div>
+ <div id="reading" tabindex="0">
+ <section class="lesson"><h3>Plán odpovědi na 15 minut</h3><p>${d}</p><ol>${outline}</ol><p>Časy jsou orientační. U příkladu projdi vstup, jednotlivé kroky a výsledek. Zkus změnit jednu podmínku a vysvětli dopad.</p><button class="primary" onclick="choosePage(1)">Přejít k výkladu →</button></section>
+ <section class="lesson" hidden>${explanation}<button onclick="choosePage(2)">Projít ukázky kódu →</button></section>
+ <section class="lesson" hidden>${code}<button onclick="choosePage(3)">Vyzkoušet otázky komise →</button></section>
+ <section class="lesson" hidden><h3>Na co se může komise zeptat?</h3><p>Nejdřív odpověz nahlas. Kliknutím na otázku si pak odkryješ vzorovou odpověď.</p>${followups}</section>
+ <section class="lesson" hidden><h3>Rychlé opakování</h3><p>${a}</p><p>${b}</p><p>${e}</p><strong>Příklad</strong><pre>${p}</pre><p>${q}</p><details><summary>Ukázat odpověď</summary><p>${r}</p></details></section>
+ </div></div>
+ <div class="actions"><button class="primary" onclick="toggle('done',${n});modal.close()">${state.done.includes(n)?'Vrátit k učení':'Označit jako zvládnuté'}</button><button onclick="${exam?'draw()':'show('+(n%25+1)+')'}">${exam?'Losovat znovu':'Další otázka →'}</button></div>`)
 }
 function draw(){show(1+Math.floor(Math.random()*25),true)}
 $('#draw').onclick=draw
