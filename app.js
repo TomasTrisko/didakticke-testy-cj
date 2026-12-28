@@ -84,7 +84,7 @@ function show(i){
  let t=get(s.plan[i]),g=t.g.find(([a,b])=>a<=i+1&&i+1<=b),from=g?t.pg[g[0]-1]:t.pg[i]
  let remaining=range(32).filter(j=>get(s.plan[j]).q[j]=='-'&&s.marks[j]==null)
  app.innerHTML=`<div class="flex"><button onclick="home()">← Přehled</button><h2>${s.id==-1?'Náhodný test':t.name}</h2><b id="clockText"></b></div>
- <div class="work"><div><div class="flex"><small>${t.name} · <a target="_blank" href="pdf/${t.id}.pdf">Celé zadání ↗</a></small><div><button onclick="change(-1)">‹</button> <small id="pn"></small> <button onclick="change(1)">›</button></div></div><div class="sheet" id="sheet"></div></div>
+ <div class="work"><div><div class="flex"><small>${t.name} · <button onclick="readTest()">Celé zadání</button></small><div><button onclick="change(-1)">‹</button> <small id="pn"></small> <button onclick="change(1)">›</button></div></div><div class="sheet" id="sheet"></div></div>
  <aside>${s.end?`<h2>${range(32).reduce((a,j)=>a+points(j),0)} / 50 bodů</h2>${remaining.length?`<button onclick="show(${remaining[0]})">Dohodnotit otevřené (${remaining.length})</button>`:'<small>Orientační výsledek</small>'}<hr>`:''}
  <div class="flex"><b>Úloha ${i+1}</b><small>${t.b[i]} b.</small></div>
  <p>${g?'Společný text od str. '+(from+1)+' pro úlohy '+g.join('–')+'. ':''}Řeš úlohu č. ${i+1}.</p>
@@ -144,3 +144,11 @@ apply();home()
 if(!db.profile)editProfile()
 
 
+
+function readTest(){
+ const t=get(s.plan[s.i])
+ original.href='pdf/'+t.id+'.pdf'
+ book.innerHTML=range(t.pg.at(-1)).map(j=>'<img loading="lazy" style="width:'+cfg.zoom+'%" src="pages/'+t.id+'-'+(j+1)+'.webp" alt="Strana '+(j+2)+'">').join('')
+ reader.showModal()
+ book.children[page-1].scrollIntoView({block:'start'})
+}
