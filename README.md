@@ -1,6 +1,6 @@
 # Didaktické testy ČJ
 
-**[Spustit Didaktické testy ČJ v prohlížeči](https://tomastrisko.github.io/maturuj/)**
+**[Spustit Didaktické testy ČJ v prohlížeči](https://tomastrisko.github.io/didakticke-testy-cj/)**
 
 Procvičuj 736 úloh z 23 maturitních testů z let 2016–2026. Vyber konkrétní termín nebo vygeneruj náhodný test s 32 úlohami za 50 bodů. Úlohy se společným textem zůstávají pohromadě.
 
