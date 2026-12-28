@@ -28,7 +28,7 @@ function save(){localStorage.setItem('matura1',JSON.stringify(db))}
 function apply(){
  document.body.className=(cfg.dark?'dark ':'')+(cfg.blue?'blue':'')
  theme.textContent=cfg.dark?'☀':'☾';night.checked=!!cfg.dark;color.value=cfg.blue?'blue':'green';zoom.value=cfg.zoom;timer.checked=cfg.clock
- document.querySelectorAll('.sheet img').forEach(im=>im.style.width=cfg.zoom+'%')
+ document.querySelectorAll('#book img,.cut').forEach(im=>im.style.width=cfg.zoom+'%')
  save();tick()
 }
 function toggle(){cfg.dark=!cfg.dark;apply()}
@@ -84,21 +84,21 @@ function show(i){
  let t=get(s.plan[i]),g=t.g.find(([a,b])=>a<=i+1&&i+1<=b),from=g?t.pg[g[0]-1]:t.pg[i]
  let remaining=range(32).filter(j=>get(s.plan[j]).q[j]=='-'&&s.marks[j]==null)
  app.innerHTML=`<div class="flex"><button onclick="home()">← Přehled</button><h2>${s.id==-1?'Náhodný test':t.name}</h2><b id="clockText"></b></div>
- <div class="work"><div><div class="flex"><small>${t.name} · <button onclick="readTest()">Celé zadání</button></small><div><button onclick="change(-1)">‹</button> <small id="pn"></small> <button onclick="change(1)">›</button></div></div><div class="sheet" id="sheet"></div></div>
+ <div class="work"><div class="flex"><small>${t.name} · Úloha ${i+1} z 32</small><button onclick="readTest()">Celé zadání</button></div>
+ <div class="sheet" id="sheet"></div>
  <aside>${s.end?`<h2>${range(32).reduce((a,j)=>a+points(j),0)} / 50 bodů</h2>${remaining.length?`<button onclick="show(${remaining[0]})">Dohodnotit otevřené (${remaining.length})</button>`:'<small>Orientační výsledek</small>'}<hr>`:''}
  <div class="flex"><b>Úloha ${i+1}</b><small>${t.b[i]} b.</small></div>
- <p>${g?'Společný text od str. '+(from+1)+' pro úlohy '+g.join('–')+'. ':''}Řeš úlohu č. ${i+1}.</p>
  <div class="answer" id="response"></div>
  <div class="flex"><button onclick="show(${i-1})" ${i?'':'disabled'}>← Zpět</button><button class="primary" onclick="${i<31?'show('+(i+1)+')':s.end?'home()':'finish()'}">${i<31?'Další':s.end?'Přehled':'Vyhodnotit'} →</button></div>
  <hr><small id="progressText"></small><div id="numbers" class="grid"></div>
  <button onclick="${s.end?'start(s.id)':'finish()'}">${s.end?'Nový pokus':'Vyhodnotit test'}</button></aside></div>`
- page=t.pg[i];change(0);answers();grid();tick()
+ page=t.pg[i];focusTask(t,i);scrollTo(0,0);answers();grid();tick()
 }
-function change(d){
- let t=get(s.plan[s.i]);page=Math.min(t.pg.at(-1),Math.max(1,page+d))
- pn.textContent='Str. '+(page+1)+' / '+(t.pg.at(-1)+1)
- sheet.innerHTML=`<img style="width:${cfg.zoom}%" src="pages/${t.id}-${page}.webp" alt="Zadání – strana ${page+1}">`
- sheet.scrollTop=sheet.scrollLeft=0
+function focusTask(t,i){
+ sheet.innerHTML=t.crop[i].map(([p,top,end],j,all)=>{
+ const label=j===all.length-1?'Úloha '+(i+1):'Výchozí text'
+ return '<div class="cut" style="width:'+cfg.zoom+'%"><div style="overflow:hidden;aspect-ratio:535/'+(end-top)+'"><img alt="'+label+'" src="pages/'+t.id+'-'+p+'.webp" style="width:111.215%;margin-left:-5.607%;margin-top:'+(-100*top/535)+'%;aspect-ratio:595/842"></div></div>'
+ }).join('')
 }
 function finish(){if(confirm('Odevzdat test? Vyplněno '+count(s)+' z 32. Odpovědi se uzamknou.')){s.date=Date.now();s.end=true;show(0)}}
 
